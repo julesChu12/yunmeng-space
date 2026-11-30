@@ -121,7 +121,7 @@ async function validateModern(content) {
   for (const item of [...content.scenes, ...content.approach]) if (!sourceIds.has(item.sourceId)) throw new Error(`影像版素材缺少来源：${item.id}`);
   const assets = new Set();
   for (const item of [...content.scenes, ...content.approach]) {
-    for (const key of ['image', 'desktop', 'mobile', 'poster', 'mobilePoster']) if (item[key]) assets.add(item[key]);
+    for (const key of ['image', 'desktop', 'mobile', 'poster', 'mobilePoster', 'posterWebp', 'mobilePosterWebp']) if (item[key]) assets.add(item[key]);
   }
   for (const asset of assets) {
     if (/^https:\/\/assets\.yunmengspace\.com\/media\/modern\/[a-z0-9-]+\.mp4$/.test(asset)) continue;

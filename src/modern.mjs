@@ -21,9 +21,14 @@ export function modernPage(site, content, projects = []) {
     : '';
   const main = `<section class="film-hero" aria-labelledby="film-title">
     <div class="film-media">
-      <picture class="film-poster"><source media="(max-width: 767px)" srcset="${e(first.mobilePoster)}"><img src="${e(first.poster)}" alt="${e(first.alt)}" width="${posterWidth}" height="${posterHeight}" fetchpriority="high"></picture>
-      <video id="hero-film" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video>
-      <button type="button" id="film-toggle" class="film-toggle" aria-controls="hero-film" aria-label="暂停空间影像"><span class="film-icon" aria-hidden="true"></span></button>
+      <picture class="film-poster">
+        ${first.mobilePosterWebp ? `<source type="image/webp" media="(max-width: 767px)" srcset="${e(first.mobilePosterWebp)}">` : ''}
+        <source media="(max-width: 767px)" srcset="${e(first.mobilePoster)}">
+        ${first.posterWebp ? `<source type="image/webp" srcset="${e(first.posterWebp)}">` : ''}
+        <img src="${e(first.poster)}" alt="${e(first.alt)}" width="${posterWidth}" height="${posterHeight}" fetchpriority="high">
+      </picture>
+      <video id="hero-film" muted playsinline loop preload="none" aria-hidden="true"></video>
+      <button type="button" id="film-toggle" class="film-toggle" aria-controls="hero-film" aria-label="播放空间影像" data-paused="true"><span class="film-icon" aria-hidden="true"></span></button>
     </div>
     <div class="film-shade" aria-hidden="true"></div>
     <div class="film-copy"><p>${e(site.tagline)}</p><h1 id="film-title">${content.headline.map(e).join('<br>')}</h1><a href="#spaces" class="pill-link">从一个空间开始</a></div>

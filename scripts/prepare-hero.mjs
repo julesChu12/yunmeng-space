@@ -35,9 +35,11 @@ async function render(file, width, height, crf, maxrate) {
 
 const desktop = path.join(directory, `${name}-desktop.mp4`);
 const mobile = path.join(directory, `${name}-mobile.mp4`);
-await render(desktop, 1920, 1080, 26, '2200k');
+await render(desktop, 1920, 1080, 30, '2200k');
 await render(mobile, 960, 540, 27, '900k');
-for (const [video, suffix] of [[desktop, 'poster'], [mobile, 'mobile-poster']]) {
-  await execute('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', video, '-frames:v', '1', '-q:v', '3', path.join(directory, `${name}-${suffix}.jpg`)]);
+for (const [video, suffix, quality] of [[desktop, 'poster', '78'], [mobile, 'mobile-poster', '76']]) {
+  const poster = path.join(directory, `${name}-${suffix}`);
+  await execute('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', video, '-frames:v', '1', '-q:v', '3', `${poster}.jpg`]);
+  await execute('cwebp', ['-quiet', '-q', quality, '-m', '6', `${poster}.jpg`, '-o', `${poster}.webp`]);
 }
 console.log(`已生成 ${name} 桌面与手机循环影像及封面：12 秒，${fps}fps，静音无缝循环。`);

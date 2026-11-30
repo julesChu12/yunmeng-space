@@ -12,6 +12,8 @@
       "mobile": "/media/modern/hero-mobile.mp4",
       "poster": "/media/modern/hero-poster.jpg",
       "mobilePoster": "/media/modern/hero-mobile-poster.jpg",
+      "posterWebp": "/media/modern/hero-poster.webp",
+      "mobilePosterWebp": "/media/modern/hero-mobile-poster.webp",
       "position": "center",
       "alt": "傍晚的阳光穿过木框窗，照进安静的客厅。",
       "duration": 12,
