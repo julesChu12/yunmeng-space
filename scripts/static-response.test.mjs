@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { fileURLToPath } from 'node:url';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { sendFile } from './static-response.mjs';
 
 test('视频响应支持 Range、尾段、HEAD 与无效区间', async () => {
-  const filename = fileURLToPath(new URL('../public/media/modern/living-desktop.mp4', import.meta.url));
-  const source = await readFile(filename);
+  const dir = await mkdtemp(path.join(tmpdir(), 'yunmeng-media-test-'));
+  const filename = path.join(dir, 'sample.mp4');
+  const source = Buffer.alloc(4096, (_, index) => index % 251);
+  await writeFile(filename, source);
   const server = http.createServer((req, res) => sendFile(req, res, filename, 200, 'video/mp4').catch(() => res.destroy()));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}/video.mp4`;
@@ -30,5 +33,8 @@ test('视频响应支持 Range、尾段、HEAD 与无效区间', async () => {
       assert.equal(response.status, 416);
       assert.equal(response.headers.get('content-range'), `bytes */${source.length}`);
     }
-  } finally { await new Promise((resolve) => server.close(resolve)); }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
 });

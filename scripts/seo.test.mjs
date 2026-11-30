@@ -40,11 +40,25 @@ test('品牌结构化数据只包含已知信息，空社媒和拟用公司名�
   assert.equal(website.name, '云梦空间');
   assert.equal(website.url, 'https://yunmengspace.com/');
   assert.equal(organization.name, '云梦空间');
+  assert.equal(organization.areaServed, '北京');
   assert.ok(!('sameAs' in organization));
   assert.ok(!('address' in organization));
   assert.ok(!('telephone' in organization));
   assert.ok(!html.includes(site.proposedCompanyName));
-  assert.match(html, /property="og:image" content="https:\/\/yunmengspace\.com\/media\/modern\/tree-room-poster.jpg"/);
+  assert.match(html, /property="og:image" content="https:\/\/yunmengspace\.com\/media\/modern\/hero-poster.jpg"/);
+});
+
+test('首页 FAQ 与设计手记输出对应的结构化数据', () => {
+  const homeHtml = documentPage(site, { title: '首页', description: '说明', path: '/', faq: site.faq, main: '<h1>首页</h1>' });
+  const homeGraph = JSON.parse(homeHtml.match(/type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const faqNode = homeGraph.find((item) => item['@type'] === 'FAQPage');
+  assert.equal(faqNode.mainEntity.length, site.faq.length);
+  const articleHtml = documentPage(site, { title: '手记', description: '手记说明', path: '/journal/start-with-your-things/', image: '/images/entry-concept.jpg', article: { title: '做柜子之前，先列一张物品清单', category: '柜体收纳' }, main: '<h1>手记</h1>' });
+  const articleGraph = JSON.parse(articleHtml.match(/type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+  const articleNode = articleGraph.find((item) => item['@type'] === 'Article');
+  assert.equal(articleNode.headline, '做柜子之前，先列一张物品清单');
+  assert.equal(articleNode.author.name, site.designer);
+  assert.match(articleHtml, /property="og:type" content="article"/);
 });
 
 test('结构化数据正确转义脚本结束标签且保持 JSON 内容可还原', () => {

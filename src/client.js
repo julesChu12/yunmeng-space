@@ -1,5 +1,5 @@
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = document) => root?.querySelector(selector) ?? null;
+const $$ = (selector, root = document) => [...(root?.querySelectorAll(selector) ?? [])];
 
 // 移动导航不接管页面滚动，保留浏览器原生锚点与键盘行为。
 const menuButton = $('.menu-toggle');
@@ -17,19 +17,6 @@ menuButton?.addEventListener('click', () => {
 $$('a, button', mobileMenu).forEach((link) => link.addEventListener('click', closeMenu));
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
 matchMedia('(min-width: 768px)').addEventListener('change', closeMenu);
-
-// 批注内容来自同一份配置，图内标签与图下文字按钮保持同步。
-const notesData = $('#hero-notes-data');
-if (notesData) {
-  const notes = JSON.parse(notesData.textContent);
-  $$('[data-note]').forEach((button) => button.addEventListener('click', () => {
-    const note = notes.find((item) => item.id === button.dataset.note);
-    if (!note) return;
-    $('[data-note-title]').textContent = note.title;
-    $('[data-note-copy]').textContent = note.text;
-    $$('[data-note]').forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.note === note.id)));
-  }));
-}
 
 $$('[data-project-collection]').forEach((collection) => {
   const buttons = $$('[data-filter]', collection);
@@ -57,72 +44,321 @@ $$('[data-project-collection]').forEach((collection) => {
 });
 
 const contactDialog = $('#contact-dialog');
+const dialogIntro = $('#dialog-intro', contactDialog);
+const briefForm = $('#brief-form', contactDialog);
+const briefSuccess = $('#brief-success', contactDialog);
+const briefSummary = $('#brief-summary', contactDialog);
+const briefSubmit = $('#brief-submit', contactDialog);
+const formBanner = $('#form-error-banner', contactDialog);
 const feedback = $('.feedback', contactDialog);
+const customSelects = $$('[data-select]', contactDialog);
+let submittedOnce = false;
+let pendingSubmission;
+
+function clearFieldError(field) {
+  if (!field) return;
+  field.classList.remove('is-invalid', 'is-shaking');
+  const defaultPlaceholder = field.dataset.placeholder;
+  const textControl = $('input:not([type="hidden"]), textarea', field);
+  if (textControl && defaultPlaceholder) textControl.placeholder = defaultPlaceholder;
+  const selectVal = $('[data-select-value]', field);
+  const hiddenInput = $('input[type="hidden"]', field);
+  if (selectVal && hiddenInput && !hiddenInput.value && defaultPlaceholder) selectVal.textContent = defaultPlaceholder;
+  const err = $('.field-error', field);
+  if (err) { err.textContent = ''; err.hidden = true; }
+}
+
+function setFieldError(field, message, { empty = false, shake = false } = {}) {
+  field.classList.add('is-invalid');
+  if (shake) {
+    field.classList.remove('is-shaking');
+    void field.offsetWidth;
+    field.classList.add('is-shaking');
+  }
+  const textControl = $('input:not([type="hidden"]), textarea', field);
+  const selectVal = $('[data-select-value]', field);
+  const err = $('.field-error', field);
+  if (empty) {
+    if (textControl) textControl.placeholder = message;
+    if (selectVal) selectVal.textContent = message;
+    if (err) { err.textContent = ''; err.hidden = true; }
+  } else if (err) {
+    err.textContent = message;
+    err.hidden = false;
+  }
+}
+
+function validateField(field, { shake = false } = {}) {
+  const name = field.dataset.field;
+  if (!name || field.dataset.required !== 'true') return true;
+  const control = $('input, textarea', field);
+  const raw = String(control?.value || '').trim();
+  if (!raw) {
+    setFieldError(field, field.dataset.errorEmpty || '请完善此项内容', { empty: true, shake });
+    return false;
+  }
+  if (name === 'customerContact') {
+    const compact = raw.replace(/[\s-]/g, '');
+    if (/^\+?\d+$/.test(compact)) {
+      if (!/^(?:\+?86)?1[3-9]\d{9}$/.test(compact)) {
+        setFieldError(field, '请输入正确的 11 位手机号，或直接填写微信号', { shake });
+        return false;
+      }
+    } else if (raw.length < 4 || /^[^a-zA-Z0-9\u4e00-\u9fa5]+$/.test(raw)) {
+      setFieldError(field, '请填写有效的微信号或 11 位手机号', { shake });
+      return false;
+    }
+  } else if (name === 'location') {
+    if (raw.length < 2 || /^(.)\1+$/.test(raw)) {
+      setFieldError(field, '请填写具体的城市、区域或小区名称', { shake });
+      return false;
+    }
+  } else if (name === 'needs') {
+    if (raw.length < 5 || /^(.)\1+$/.test(raw)) {
+      setFieldError(field, '请至少用 5 个字简单描述你想解决的空间问题', { shake });
+      return false;
+    }
+  }
+  clearFieldError(field);
+  return true;
+}
+
+function closeAllSelects(except = null) {
+  customSelects.forEach((box) => {
+    if (box === except) return;
+    $('.select-popover', box).hidden = true;
+    $('.select-popover', box).classList.remove('is-above');
+    $('.select-trigger', box).setAttribute('aria-expanded', 'false');
+  });
+}
+
+customSelects.forEach((box) => {
+  const field = box.closest('.field');
+  const input = $('input[type="hidden"]', box);
+  const trigger = $('.select-trigger', box);
+  const valueLabel = $('[data-select-value]', box);
+  const popover = $('.select-popover', box);
+  const options = $$('.select-option', box);
+
+  function openSelect() {
+    closeAllSelects(box);
+    const triggerRect = trigger.getBoundingClientRect();
+    const containerRect = contactDialog?.getBoundingClientRect() || { top: 0, bottom: window.innerHeight };
+    const spaceBelow = containerRect.bottom - triggerRect.bottom;
+    const spaceAbove = triggerRect.top - containerRect.top;
+    popover.classList.toggle('is-above', spaceBelow < 220 && spaceAbove > spaceBelow);
+    popover.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    const selected = options.find((opt) => opt.getAttribute('aria-selected') === 'true') || options[0];
+    selected?.focus({ preventScroll: true });
+  }
+
+  function selectOption(option) {
+    const val = option.dataset.value || '';
+    input.value = val;
+    valueLabel.textContent = $('span', option).textContent;
+    valueLabel.classList.toggle('is-placeholder', !val);
+    options.forEach((opt) => opt.setAttribute('aria-selected', String(opt === option)));
+    if (val) clearFieldError(field);
+    else if (submittedOnce) validateField(field);
+    closeAllSelects();
+    trigger.focus({ preventScroll: true });
+  }
+
+  trigger.addEventListener('click', () => {
+    if (popover.hidden) openSelect();
+    else closeAllSelects();
+  });
+
+  trigger.addEventListener('keydown', (event) => {
+    if (['ArrowDown', 'ArrowUp'].includes(event.key) && popover.hidden) {
+      event.preventDefault();
+      openSelect();
+    }
+  });
+
+  options.forEach((option, index) => {
+    option.addEventListener('click', () => selectOption(option));
+    option.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); options[(index + 1) % options.length].focus(); }
+      else if (event.key === 'ArrowUp') { event.preventDefault(); options[(index - 1 + options.length) % options.length].focus(); }
+      else if (event.key === 'Home') { event.preventDefault(); options[0].focus(); }
+      else if (event.key === 'End') { event.preventDefault(); options[options.length - 1].focus(); }
+      else if (event.key === 'Tab') closeAllSelects();
+    });
+  });
+});
+
+$$('.field', briefForm).forEach((field) => {
+  const textControl = $('input:not([type="hidden"]), textarea', field);
+  if (!textControl) return;
+  textControl.addEventListener('input', () => {
+    if (field.classList.contains('is-invalid')) clearFieldError(field);
+  });
+  textControl.addEventListener('blur', () => {
+    if (submittedOnce || textControl.value.trim()) validateField(field);
+  });
+});
+
+function resetDialogView() {
+  closeAllSelects();
+  submittedOnce = false;
+  if (formBanner) { formBanner.textContent = ''; formBanner.hidden = true; }
+  if (feedback) { feedback.textContent = ''; feedback.hidden = true; }
+  if (briefSuccess && !briefSuccess.hidden) {
+    briefForm.reset();
+    customSelects.forEach((box) => {
+      const options = $$('.select-option', box);
+      const initial = options[0];
+      if (initial) {
+        $('input[type="hidden"]', box).value = initial.dataset.value || '';
+        const valueLabel = $('[data-select-value]', box);
+        valueLabel.textContent = $('span', initial).textContent;
+        valueLabel.classList.toggle('is-placeholder', !initial.dataset.value);
+        options.forEach((opt) => opt.setAttribute('aria-selected', String(opt === initial)));
+      }
+    });
+    briefSuccess.hidden = true;
+    briefForm.hidden = false;
+    if (dialogIntro) dialogIntro.hidden = false;
+  }
+  $$('.field', briefForm).forEach(clearFieldError);
+}
+
+contactDialog?.addEventListener('pointerdown', (event) => {
+  if (!event.target.closest('[data-select]')) closeAllSelects();
+});
+contactDialog?.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && customSelects.some((box) => !$('.select-popover', box).hidden)) {
+    event.preventDefault();
+    event.stopPropagation();
+    const activeTrigger = customSelects.map((box) => ({ box, open: !$('.select-popover', box).hidden })).find((x) => x.open)?.box;
+    closeAllSelects();
+    $('.select-trigger', activeTrigger)?.focus({ preventScroll: true });
+  }
+});
+contactDialog?.addEventListener('cancel', (event) => {
+  if (customSelects.some((box) => !$('.select-popover', box).hidden)) {
+    event.preventDefault();
+    closeAllSelects();
+  }
+});
+contactDialog?.addEventListener('close', resetDialogView);
+
 $$('[data-contact-open]').forEach((button) => button.addEventListener('click', () => {
   closeMenu();
-  feedback.textContent = '';
+  resetDialogView();
   contactDialog.showModal();
 }));
-$('[data-dialog-close]', contactDialog)?.addEventListener('click', () => contactDialog.close());
+$$('[data-dialog-close]', contactDialog).forEach((button) => button.addEventListener('click', () => contactDialog.close()));
 
 function closeOnBackdrop(dialog) {
   let startedOutside = false;
-  const isOutside = (event) => {
+  const isBackdrop = (event) => {
+    if (event.target !== dialog) return false;
     const rect = dialog.getBoundingClientRect();
     return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
   };
-  dialog?.addEventListener('pointerdown', (event) => { startedOutside = isOutside(event); });
-  dialog?.addEventListener('click', (event) => { if (startedOutside && isOutside(event)) dialog.close(); });
+  dialog?.addEventListener('pointerdown', (event) => { startedOutside = isBackdrop(event); });
+  dialog?.addEventListener('click', (event) => { if (startedOutside && isBackdrop(event)) dialog.close(); });
 }
 closeOnBackdrop(contactDialog);
 
-const briefForm = $('#brief-form');
-const briefResult = $('#brief-result');
-const briefOutput = $('#brief-output');
-briefForm?.addEventListener('submit', (event) => {
+briefForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const data = new FormData(briefForm);
-  const needs = String(data.get('needs') || '').trim();
-  if (!needs) {
-    briefForm.elements.needs.setCustomValidity('请先写下你最想解决的问题。');
-    briefForm.elements.needs.reportValidity();
+  const endpoint = briefForm.dataset.endpoint;
+  if (!endpoint || briefSubmit.disabled) return;
+  submittedOnce = true;
+  if (formBanner) { formBanner.textContent = ''; formBanner.hidden = true; }
+  const requiredFields = $$('.field[data-required="true"]', briefForm);
+  let firstInvalid = null;
+  for (const field of requiredFields) {
+    const valid = validateField(field, { shake: true });
+    if (!valid && !firstInvalid) firstInvalid = field;
+  }
+  if (firstInvalid) {
+    const focusTarget = $('input:not([type="hidden"]), textarea, .select-trigger', firstInvalid);
+    const headingHeight = $('.dialog-heading', contactDialog)?.getBoundingClientRect().height || 56;
+    const fieldRect = firstInvalid.getBoundingClientRect();
+    const dialogRect = contactDialog.getBoundingClientRect();
+    if (fieldRect.top < dialogRect.top + headingHeight + 12) {
+      contactDialog.scrollTop += fieldRect.top - (dialogRect.top + headingHeight + 16);
+    }
+    focusTarget?.focus({ preventScroll: true });
     return;
   }
-  const text = (key, fallback = '待沟通') => String(data.get(key) || '').trim() || fallback;
-  briefOutput.value = `给云梦空间的居家设计需求\n\n房子位置：${text('location')}\n想安排的空间：${text('space')}\n目前状态：${text('stage')}\n预算与补充：${text('budget')}\n\n最想解决的问题：\n${needs}\n\n希望进一步确认：服务范围、交付内容、修改安排与设计费用。`;
-  briefForm.hidden = true;
-  briefResult.hidden = false;
-  feedback.textContent = '清单已在本机生成，尚未发送。';
-  briefOutput.focus();
-});
-briefForm?.elements.needs.addEventListener('input', () => briefForm.elements.needs.setCustomValidity(''));
-$('[data-edit-brief]')?.addEventListener('click', () => {
-  briefResult.hidden = true;
-  briefForm.hidden = false;
-  feedback.textContent = '';
-  briefForm.elements.needs.focus();
+
+  const data = new FormData(briefForm);
+  const payload = {
+    contact: String(data.get('customerContact') || '').trim(),
+    location: String(data.get('location') || '').trim(),
+    space: String(data.get('space') || '').trim(),
+    stage: String(data.get('stage') || '').trim(),
+    needs: String(data.get('needs') || '').trim(),
+    budget: String(data.get('budget') || '').trim(),
+    page: window.location.pathname
+  };
+
+  briefSubmit.disabled = true;
+  briefSubmit.textContent = '提交中...';
+  try {
+    const fingerprint = JSON.stringify(payload);
+    if (pendingSubmission?.fingerprint !== fingerprint) {
+      pendingSubmission = { fingerprint, id: crypto.randomUUID() };
+    }
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ ...payload, submissionId: pendingSubmission.id }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json();
+    if (response.status === 409 && result?.code === 'duplicate_submission') {
+      throw new Error('duplicate_submission');
+    }
+    if (!response.ok || result?.ok !== true) throw new Error('submit_failed');
+    pendingSubmission = undefined;
+    const rows = [
+      ['联系方式', payload.contact],
+      ['空间信息', `${payload.location} · ${payload.space}${payload.stage ? `（${payload.stage}）` : ''}`],
+      ['核心需求', payload.needs]
+    ];
+    if (payload.budget) rows.push(['补充说明', payload.budget]);
+    briefSummary.replaceChildren(...rows.map(([label, value]) => {
+      const wrap = document.createElement('div');
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = label;
+      dd.textContent = value;
+      wrap.append(dt, dd);
+      return wrap;
+    }));
+    if (dialogIntro) dialogIntro.hidden = true;
+    briefForm.hidden = true;
+    briefSuccess.hidden = false;
+    contactDialog.scrollTop = 0;
+  } catch (error) {
+    if (formBanner) {
+      formBanner.textContent = error?.message === 'duplicate_submission'
+        ? '这条需求已经尝试提交过，请勿重复填写。'
+        : '暂时无法确认提交结果，请稍后重试。';
+      formBanner.hidden = false;
+    }
+  } finally {
+    briefSubmit.disabled = false;
+    briefSubmit.textContent = '提交需求';
+  }
 });
 
-async function copyText(value, success, fallback) {
+async function copyText(value, success) {
   try {
     await navigator.clipboard.writeText(value);
-    feedback.textContent = success;
+    if (feedback) { feedback.textContent = success; feedback.hidden = false; }
   } catch {
-    if (fallback) { fallback.focus(); fallback.select(); }
-    feedback.textContent = fallback ? '自动复制未成功，已选中清单，请长按或按 Ctrl / ⌘ + C 复制，也可下载文字版。' : `自动复制未成功，请手动复制：${value}`;
+    if (feedback) { feedback.textContent = `自动复制未成功，请手动复制：${value}`; feedback.hidden = false; }
   }
 }
-$('[data-copy-brief]')?.addEventListener('click', () => copyText(briefOutput.value, '已复制，可以粘贴到微信或其他聊天里。', briefOutput));
 $('[data-copy-wechat]')?.addEventListener('click', (event) => copyText(event.currentTarget.dataset.copyWechat, '微信号已复制，请打开微信搜索添加。'));
-$('[data-download-brief]')?.addEventListener('click', () => {
-  const url = URL.createObjectURL(new Blob(['\uFEFF', briefOutput.value], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = '云梦空间-我的居家设计需求.txt';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  feedback.textContent = '已发起文字版下载，请在设备的下载记录中查看。';
-});
 
 const lightbox = $('.lightbox');
 if (lightbox) {

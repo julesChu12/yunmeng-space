@@ -10,10 +10,11 @@ export function canonicalUrl(site, path) {
   return new URL(path === '/modern/' ? '/' : path, site.siteUrl).href;
 }
 
-export function pageStructuredData(site, { path, title, description, image }) {
+export function pageStructuredData(site, { path, title, description, image, faq = null, article = null }) {
   if (!isIndexablePage(site, path)) return null;
   const home = new URL('/', site.siteUrl).href;
   const url = canonicalUrl(site, path);
+  const imageUrl = image ? new URL(image, home).href : '';
   const graph = [{
     '@type': 'WebPage',
     '@id': `${url}#webpage`,
@@ -22,7 +23,7 @@ export function pageStructuredData(site, { path, title, description, image }) {
     description,
     inLanguage: 'zh-CN',
     isPartOf: { '@id': `${home}#website` },
-    ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: new URL(image, home).href } } : {})
+    ...(imageUrl ? { primaryImageOfPage: { '@type': 'ImageObject', url: imageUrl } } : {})
   }];
   if (path === '/') {
     graph.push({
@@ -34,7 +35,34 @@ export function pageStructuredData(site, { path, title, description, image }) {
     graph.push({
       '@type': 'Organization', '@id': `${home}#organization`,
       name: site.brand, url: home, description: site.description,
+      areaServed: '北京',
+      knowsAbout: ['室内软装搭配', '柜体与木作设计', '居家收纳规划'],
       ...(sameAs.length ? { sameAs } : {})
+    });
+    if (Array.isArray(faq) && faq.length) {
+      graph.push({
+        '@type': 'FAQPage',
+        '@id': `${url}#faq`,
+        mainEntity: faq.map(({ question, answer }) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer }
+        }))
+      });
+    }
+  }
+  if (article) {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: article.title,
+      description,
+      inLanguage: 'zh-CN',
+      articleSection: article.category,
+      author: { '@type': 'Person', name: site.designer },
+      publisher: { '@type': 'Organization', '@id': `${home}#organization`, name: site.brand, url: home },
+      mainEntityOfPage: { '@id': `${url}#webpage` },
+      ...(imageUrl ? { image: [imageUrl] } : {})
     });
   }
   return { '@context': 'https://schema.org', '@graph': graph };

@@ -1,0 +1,22 @@
+{
+  "assets": [
+    {
+      "source": "/media/modern/tree-room-desktop.mp4",
+      "objectKey": "media/modern/tree-room-desktop-00bbf8cd5eb66933.mp4",
+      "bytes": 1174325,
+      "sha256": "00bbf8cd5eb6693341a2ac14811ec029224b3ae8b34e692ae9897b4a5f9f3ea3",
+      "contentType": "video/mp4",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "verifiedAt": "2026-11-05T08:53:01.713Z"
+    },
+    {
+      "source": "/media/modern/tree-room-mobile.mp4",
+      "objectKey": "media/modern/tree-room-mobile-985697077affbcf3.mp4",
+      "bytes": 557701,
+      "sha256": "985697077affbcf30525ebde86b231e1a31ee536c9df81cf8a9db5bd2ed61c96",
+      "contentType": "video/mp4",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "verifiedAt": "2026-11-05T08:53:08.000Z"
+    }
+  ]
+}

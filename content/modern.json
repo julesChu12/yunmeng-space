@@ -6,117 +6,131 @@
   "intro": "云梦空间，做室内软装与木作设计，主要服务北京。从一个柜子、一间房开始，一起理清家的安排。",
   "scenes": [
     {
-      "id": "tree-room",
-      "label": "午后树影",
-      "desktop": "https://assets.yunmengspace.com/media/modern/tree-room-desktop-00bbf8cd5eb66933.mp4",
-      "mobile": "https://assets.yunmengspace.com/media/modern/tree-room-mobile-985697077affbcf3.mp4",
-      "poster": "/media/modern/tree-room-poster.jpg",
-      "mobilePoster": "/media/modern/tree-room-mobile-poster.jpg",
+      "id": "hero",
+      "label": "午后光线",
+      "desktop": "/media/modern/hero-desktop.mp4",
+      "mobile": "/media/modern/hero-mobile.mp4",
+      "poster": "/media/modern/hero-poster.jpg",
+      "mobilePoster": "/media/modern/hero-mobile-poster.jpg",
       "position": "center",
-      "alt": "暖木色客厅，奶油色沙发、窗外两棵绿树与墙面轻动树影。",
-      "duration": 9.433333,
-      "sourceId": "user-gemini-window"
+      "alt": "傍晚的阳光穿过木框窗，照进安静的客厅。",
+      "duration": 12,
+      "sourceId": "unsplash-IjqehMkpY8Q"
     }
   ],
-  "spaces": [
-    {
-      "id": "living",
-      "title": "给客厅，留一点从容",
-      "space": "客厅搭配",
-      "category": "软装搭配",
-      "image": "/media/modern/living-clean.jpg",
-      "alt": "自然光下的现代客厅、布艺沙发与木色家具。",
-      "position": "center",
-      "description": "先确定想保留的家具，再一起协调木色、布料和照明。空间不用一次填满，也能有舒服的日常。",
-      "considerations": [
-        "先确认家具尺寸和走动的位置。",
-        "在真实采光下比较颜色与材质。",
-        "把最影响使用的部分，放在前面解决。"
-      ],
-      "sourceId": "pexels-29252626"
-    },
-    {
-      "id": "kitchen",
-      "title": "把厨房，安排顺手",
-      "space": "柜体与收纳",
-      "category": "木作收纳",
-      "image": "/media/modern/kitchen-clean.jpg",
-      "alt": "浅色厨房柜体与木地板。",
-      "position": "center",
-      "description": "从常用物品和操作顺序出发，讨论柜体内部、台面和电器位置。立面好看，也要照顾每天的拿取。",
-      "considerations": [
-        "按使用频率安排常用和备用物品。",
-        "把电器尺寸、接电与散热要求提前核对。",
-        "图纸、材料和下单内容，在确认前逐项检查。"
-      ],
-      "sourceId": "pexels-19878539"
-    }
-  ],
-  "details": [
+  "approach": [
     {
       "id": "storage",
       "label": "收纳",
       "title": "先看放什么，再想怎么做。",
-      "text": "书、餐具、小家电和换季用品，需要的位置并不一样。先整理物品清单，再讨论柜体尺寸、层板和开放格。",
-      "image": "/media/modern/kitchen-clean.jpg",
-      "alt": "浅色厨房柜体与木地板。",
-      "position": "center"
+      "text": "书、餐具、衣物和换季用品，需要的位置并不一样。先整理物品清单，再讨论柜体尺寸、层板和开放格。",
+      "image": "/images/cabinet-oak.jpg",
+      "alt": "浅橡木通高收纳柜与白色岛台。",
+      "position": "center",
+      "sourceId": "unsplash-8fd0resdtBk"
     },
     {
       "id": "material",
       "label": "材质",
       "title": "把几种材料，放在一起比较。",
       "text": "地板、门板、台面和布料，最终会出现在同一个空间。先看实物与小样，再结合光线、打理方式和预算做选择。",
-      "image": "/media/modern/details.jpg",
-      "alt": "木色餐桌、布艺与金属置物架。",
-      "position": "center 65%"
+      "image": "/images/material-samples.jpg",
+      "alt": "木饰面与色卡小样。",
+      "position": "center",
+      "sourceId": "unsplash-epznqEMFdcA"
     },
     {
       "id": "styling",
       "label": "搭配",
       "title": "照顾已有的，也给日后留余地。",
       "text": "喜欢的沙发和餐桌，可以继续留下。先让大件之间的关系舒服起来，再慢慢补充灯、窗帘和日常的小东西。",
-      "image": "/media/modern/living-clean.jpg",
-      "alt": "现代客厅中的家具与色彩搭配。",
-      "position": "center"
+      "image": "/images/linen-light.jpg",
+      "alt": "亚麻窗帘上的植物光影。",
+      "position": "center",
+      "sourceId": "unsplash-3VSa5sbvdpc"
     }
   ],
   "sources": [
     {
-      "id": "user-gemini-window",
-      "title": "午后树影客厅",
-      "creator": "用户提供 / Gemini AI 生成影像",
-      "page": "https://share.gemini.google/pzHNzmLaLK50",
-      "license": "用户指定素材，用于官网效果展示",
-      "licenseUrl": "https://share.gemini.google/pzHNzmLaLK50",
-      "use": "首屏影像；保留原速正向运动、静音压缩、片尾 0.6 秒衔接片头，另备手机视频与封面。"
+      "id": "unsplash-IjqehMkpY8Q",
+      "title": "Modern living room with autumn view",
+      "creator": "Clay Banks / Unsplash",
+      "page": "https://unsplash.com/photos/IjqehMkpY8Q",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "首屏影像：由该照片制作缓慢推拉的循环影像，静音，另备手机画幅与封面。"
     },
     {
-      "id": "pexels-29252626",
-      "title": "Modern Minimalist Living Room Interior with Stylish Sofa",
-      "creator": "Mateusz Pielech / Pexels",
-      "page": "https://www.pexels.com/photo/modern-minimalist-living-room-interior-with-stylish-sofa-29252626/",
-      "license": "Pexels License",
-      "licenseUrl": "https://www.pexels.com/license/",
-      "use": "客厅展示图片与搭配说明。"
+      "id": "unsplash-MkNaa7tk5Gs",
+      "title": "Open plan living and dining room",
+      "creator": "Clay Banks / Unsplash",
+      "page": "https://unsplash.com/photos/MkNaa7tk5Gs",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "设计提案「给客厅，留一点从容」配图。"
     },
     {
-      "id": "pexels-19878539",
-      "title": "Clean Modern Kitchen",
-      "creator": "Lisa Anna / Pexels",
-      "page": "https://www.pexels.com/photo/clean-modern-kitchen-19878539/",
-      "license": "Pexels License",
-      "licenseUrl": "https://www.pexels.com/license/",
-      "use": "厨房展示图片与收纳说明。"
+      "id": "unsplash-D0B5LiYvQ2E",
+      "title": "A white room with a wooden door and a bench",
+      "creator": "Lisa Anna / Unsplash",
+      "page": "https://unsplash.com/photos/D0B5LiYvQ2E",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "设计提案「回家，先有一处安放」配图。"
     },
     {
-      "id": "pexels-4846114",
-      "title": "Interior of living room with wooden furniture",
-      "creator": "Rachel Claire / Pexels",
-      "page": "https://www.pexels.com/photo/interior-of-living-room-with-wooden-furniture-4846114/",
-      "license": "Pexels License",
-      "licenseUrl": "https://www.pexels.com/license/",
-      "use": "材质与软装说明配图。"
+      "id": "unsplash-Jl5BfxX089Q",
+      "title": "Modern kitchen with light wood cabinets and island",
+      "creator": "GoodLifeConstruction / Unsplash",
+      "page": "https://unsplash.com/photos/Jl5BfxX089Q",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "设计提案「把厨房，安排顺手」配图。"
+    },
+    {
+      "id": "unsplash-uvwiUdkYoCU",
+      "title": "Cozy bedroom with checkered bedding and wooden dresser",
+      "creator": "Clay Banks / Unsplash",
+      "page": "https://unsplash.com/photos/uvwiUdkYoCU",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "设计提案「卧室收纳，从日常习惯开始」与设计手记配图。"
+    },
+    {
+      "id": "unsplash-8fd0resdtBk",
+      "title": "Modern kitchen with light oak full-height cabinetry",
+      "creator": "Brad Chapman / Unsplash",
+      "page": "https://unsplash.com/photos/8fd0resdtBk",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "首页设计思路「收纳」配图。"
+    },
+    {
+      "id": "unsplash-NCEDlg536CM",
+      "title": "Modern kitchen and dining area with wooden table",
+      "creator": "Clay Banks / Unsplash",
+      "page": "https://unsplash.com/photos/NCEDlg536CM",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "设计提案「一张桌子，连起厨房与客厅」配图。"
+    },
+    {
+      "id": "unsplash-epznqEMFdcA",
+      "title": "A couple of cards sitting on top of a table",
+      "creator": "Janay Peters / Unsplash",
+      "page": "https://unsplash.com/photos/epznqEMFdcA",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "材料小样配图。"
+    },
+    {
+      "id": "unsplash-3VSa5sbvdpc",
+      "title": "A shadow of a plant on a curtain",
+      "creator": "Saad Ahmad / Unsplash",
+      "page": "https://unsplash.com/photos/3VSa5sbvdpc",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "use": "亚麻与光线配图。"
     }
   ]
 }

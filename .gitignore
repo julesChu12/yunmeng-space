@@ -2,8 +2,10 @@ dist/
 .DS_Store
 .env
 .env.*
+.wrangler/
 node_modules/
 docs/preview/
 docs/previews/
+public/studies/
 materials/**
 !materials/README.md

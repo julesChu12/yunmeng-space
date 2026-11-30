@@ -1,44 +1,247 @@
 [
   {
-    "slug": "everyday-living",
-    "title": "让客餐厅，多一点从容",
-    "subtitle": "把收纳和搭配，一起放进日常。",
     "kind": "concept",
     "published": true,
-    "featured": true,
-    "categories": ["木作收纳", "软装搭配"],
-    "space": "客餐厅",
-    "cover": "/images/home-concept.jpg",
     "coverPosition": "center",
-    "coverAlt": "客餐厅中的白色与木色组合柜、自然采光和布艺沙发。",
-    "summary": "柜子里放什么、家具怎么搭，不妨一起考虑。让公共空间好收拾，也保留坐下来聊天的余地。",
-    "facts": [{ "label": "空间", "value": "客餐厅" }, { "label": "设计关注", "value": "收纳规划、木色与布艺搭配" }],
-    "sections": [
-      { "title": "先给日常物品找个位置", "text": "书、杂物和展示的小东西，需要的位置并不一样。封闭柜体承担主要收纳，开放格留给常用物品；展示的位置少一点，日常整理也更轻松。" },
-      { "title": "木色有呼应，布料让空间柔和下来", "text": "柜体、餐桌和茶几的木色不必完全相同，但要放在一起比较。沙发和窗帘先选大面积的基础色，再用抱枕或绿植补充一点变化。" },
-      { "title": "好看之外，再核对一次好不好用", "text": "柜门是否有足够的开启空间，插座会不会被遮住，常用物品拿取是否顺手。这些问题需要在真实项目量房和图纸确认时逐一核对。" }
+    "slug": "living-in-light",
+    "title": "给客厅，留一点从容",
+    "subtitle": "光线好的客厅，家具可以少一点。",
+    "featured": true,
+    "categories": [
+      "软装搭配"
     ],
-    "gallery": [{ "src": "/images/home-concept.jpg", "alt": "客餐厅整体收纳与软装全景。", "caption": "整体意向：柜体、餐桌与布艺之间的关系。" }]
+    "space": "客餐厅",
+    "cover": "/images/living-open.jpg",
+    "coverAlt": "木框大窗的开放式客餐厅，浅灰蓝沙发、棕色单人椅与深色木地板。",
+    "summary": "先确定想保留的家具，再协调木色、布料和照明。空间不用一次填满，也能有舒服的日常。",
+    "facts": [
+      {
+        "label": "空间",
+        "value": "客餐厅"
+      },
+      {
+        "label": "设计关注",
+        "value": "家具保留、木色与布艺搭配"
+      }
+    ],
+    "sections": [
+      {
+        "title": "先看已有的家具",
+        "text": "沙发、茶几和餐桌如果还好用，就先留下。把它们放在同一束自然光下比较，木色偏冷还是偏暖，一眼就能看出来。"
+      },
+      {
+        "title": "大件求稳，小件留余地",
+        "text": "地毯、窗帘和沙发决定整体基调，值得多比较几次。抱枕、花器和灯具可以住进去以后再慢慢添。"
+      },
+      {
+        "title": "好看之外，再核对一遍",
+        "text": "走动的位置是否够宽，插座有没有被挡住，窗帘轨道能不能完全收拢。这些要在量房和图纸确认时逐项核对。"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/living-open.jpg",
+        "alt": "开放式客餐厅整体氛围。",
+        "caption": "整体氛围：家具、光线与木色之间的关系。"
+      },
+      {
+        "src": "/images/linen-light.jpg",
+        "alt": "亚麻窗帘上的植物光影。",
+        "caption": "光线细节：亚麻窗帘让午后的光变得柔和。"
+      }
+    ]
   },
   {
+    "kind": "concept",
+    "published": true,
+    "coverPosition": "center",
     "slug": "a-place-to-come-home",
     "title": "回家，先有一处安放",
     "subtitle": "把随手放下的东西，接住。",
+    "featured": true,
+    "categories": [
+      "木作收纳"
+    ],
+    "space": "玄关",
+    "cover": "/images/entry-bench.jpg",
+    "coverAlt": "浅橡木通高柜、换鞋长凳与浅色木地板的玄关。",
+    "summary": "钥匙、包和常穿的鞋，有固定的去处。用一点开放空间，换一个更顺手的回家动线。",
+    "facts": [
+      {
+        "label": "空间",
+        "value": "玄关"
+      },
+      {
+        "label": "设计关注",
+        "value": "入户动线、随手收纳"
+      }
+    ],
+    "sections": [
+      {
+        "title": "想一想，进门后的第一个动作",
+        "text": "先放包，还是先换鞋？从这个顺序开始安排台面、挂放区和换鞋的位置。柜子不只看立面，也要看站在门口时怎么使用。"
+      },
+      {
+        "title": "不是每一格，都需要一扇门",
+        "text": "每天拿取的钥匙、家居鞋和常用的小物，可以留在容易拿到的位置。不常用的物品再收进柜里。"
+      },
+      {
+        "title": "把相邻空间放在一起考虑",
+        "text": "玄关和客厅相邻时，先理清各自要放的东西，再协调柜体比例、材质和照明。最终尺寸需要结合现场确认。"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/entry-bench.jpg",
+        "alt": "玄关通高柜与换鞋长凳。",
+        "caption": "入户示意：换鞋、放下随身物品，再走进家里。"
+      }
+    ]
+  },
+  {
     "kind": "concept",
     "published": true,
-    "featured": true,
-    "categories": ["木作收纳"],
-    "space": "玄关与餐边",
-    "cover": "/images/entry-concept.jpg",
     "coverPosition": "center",
-    "coverAlt": "原木玄关柜、换鞋凳与餐桌，展示入户收纳的想法。",
-    "summary": "钥匙、包和常穿的鞋，有固定的去处。用一点开放空间，换一个更顺手的回家动线。",
-    "facts": [{ "label": "空间", "value": "玄关与餐边" }, { "label": "设计关注", "value": "入户动线、随手收纳" }],
-    "sections": [
-      { "title": "想一想，进门后的第一个动作", "text": "先放包，还是先换鞋？从这个顺序开始安排台面、挂放区和换鞋的位置。柜子不只看立面，也要看站在门口时怎么使用。" },
-      { "title": "不是每一格，都需要一扇门", "text": "每天拿取的钥匙、家居鞋和常用的小物，可以留在容易拿到的位置。不常用的物品再收进柜里，让开放区有明确的用途。" },
-      { "title": "把相邻空间放在一起考虑", "text": "玄关和餐边柜相邻时，先理清各自要放的东西，再协调柜体比例、材质和照明。最终尺寸与结构需要结合现场条件确认。" }
+    "slug": "kitchen-that-works",
+    "title": "把厨房，安排顺手",
+    "subtitle": "台面、柜体与电器，按做饭的顺序排。",
+    "featured": true,
+    "categories": [
+      "木作收纳"
     ],
-    "gallery": [{ "src": "/images/entry-concept.jpg", "alt": "玄关收纳与餐边空间全景。", "caption": "入户意向：换鞋、放下随身物品，再走进家里。" }]
+    "space": "厨房",
+    "cover": "/images/kitchen-storage.jpg",
+    "coverAlt": "浅橡木厨房柜体、长岛台与嵌入式电器，地面有灯带。",
+    "summary": "从常用物品和操作顺序出发，讨论柜体内部、台面和电器位置。立面好看，也要照顾每天的拿取。",
+    "facts": [
+      {
+        "label": "空间",
+        "value": "厨房"
+      },
+      {
+        "label": "设计关注",
+        "value": "操作动线、抽屉分区、电器位置"
+      }
+    ],
+    "sections": [
+      {
+        "title": "按使用频率分层",
+        "text": "每天用的放在腰到肩的高度，每周用的放进深抽屉，换季才用的放到高处或深处。"
+      },
+      {
+        "title": "电器先量尺寸",
+        "text": "烤箱、蒸箱和冰箱的开门方向、散热空间与接电位置，要在柜体图纸前先核对产品说明。"
+      },
+      {
+        "title": "台面留出落手的位置",
+        "text": "水槽和灶台之间、冰箱旁边，各留一块能放下东西的台面，做饭时会省很多步。"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/kitchen-storage.jpg",
+        "alt": "浅橡木厨房整体。",
+        "caption": "整体示意：浅木色柜体与长岛台。"
+      },
+      {
+        "src": "/images/material-samples.jpg",
+        "alt": "木饰面与色卡小样。",
+        "caption": "材料小样：实物比较比看图更可靠。"
+      }
+    ]
+  },
+  {
+    "kind": "concept",
+    "published": true,
+    "coverPosition": "center",
+    "slug": "wardrobe-by-habit",
+    "title": "卧室收纳，从日常习惯开始",
+    "subtitle": "先数清衣物与日用小物，再决定柜体比例。",
+    "featured": true,
+    "categories": [
+      "木作收纳"
+    ],
+    "space": "卧室",
+    "cover": "/images/wardrobe-oak.jpg",
+    "coverAlt": "午后自然光洒入的安静卧室，实木斗柜与柔和格纹床品。",
+    "summary": "挂衣、叠放和抽屉的比例，来自你真实的衣物数量。柜体做得安静，卧室才会安静。",
+    "facts": [
+      {
+        "label": "空间",
+        "value": "卧室"
+      },
+      {
+        "label": "设计关注",
+        "value": "衣物分区、柜门与拉手"
+      }
+    ],
+    "sections": [
+      {
+        "title": "先按种类数一数",
+        "text": "长衣、短衣、裤装、叠放和配饰，各占多少宽度。数清楚以后，层板和挂杆的位置才有依据。"
+      },
+      {
+        "title": "门板越简单越耐看",
+        "text": "平板门加隐形拉手，让大面积的木纹自己说话。想要更多层次，可以在局部做开放格。"
+      },
+      {
+        "title": "考虑开门与床的关系",
+        "text": "柜门完全打开需要多少空间，是否碰到床和床头柜，这些要在现场用卷尺确认。"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/wardrobe-oak.jpg",
+        "alt": "自然光下的卧室与实木斗柜。",
+        "caption": "卧室示意：温润木作与自然采光。"
+      }
+    ]
+  },
+  {
+    "kind": "concept",
+    "published": true,
+    "coverPosition": "center",
+    "slug": "table-between-rooms",
+    "title": "一张桌子，连起厨房与客厅",
+    "subtitle": "开放空间里，用家具做分区。",
+    "featured": false,
+    "categories": [
+      "软装搭配"
+    ],
+    "space": "餐厨",
+    "cover": "/images/dining-kitchen.jpg",
+    "coverAlt": "开放式餐厨空间，浅木色橱柜、椭圆木餐桌与深绿色布艺餐椅。",
+    "summary": "不做隔断，用餐桌的位置、地毯和灯光把空间自然分开，需要时又能连成一片。",
+    "facts": [
+      {
+        "label": "空间",
+        "value": "餐厨"
+      },
+      {
+        "label": "设计关注",
+        "value": "开放分区、餐桌尺寸与灯光"
+      }
+    ],
+    "sections": [
+      {
+        "title": "餐桌决定动线",
+        "text": "椭圆桌没有尖角，走动更顺。桌边至少留出一把椅子加一个人通过的距离。"
+      },
+      {
+        "title": "用材质区分区域",
+        "text": "厨房区用耐打理的饰面，餐厅区用温润的木与布，颜色接近，质感不同，空间会更有层次。"
+      },
+      {
+        "title": "灯光分层",
+        "text": "餐桌上方一盏主灯，台面下方一条辅助灯，晚上可以只开需要的部分。"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/dining-kitchen.jpg",
+        "alt": "开放式餐厨空间。",
+        "caption": "开放空间示意：餐桌连接厨房与客厅。"
+      }
+    ]
   }
 ]

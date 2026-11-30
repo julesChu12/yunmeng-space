@@ -9,6 +9,7 @@ const { pages, content, basePath } = await build();
 const htmlByPath = new Map(await Promise.all(pages.map(async (name) => [name, await readFile(path.join(dist, name), 'utf8')])));
 assert.match(htmlByPath.get('index.html'), /id="hero-film"/, '首页应使用影像版');
 assert.match(htmlByPath.get('index.html'), /id="modern-data"/, '首页应包含 R2 视频配置');
+assert.match(htmlByPath.get('index.html'), /id="faq"/, '首页应包含常见问题模块');
 assert.match(htmlByPath.get('modern/index.html'), /http-equiv="refresh"/, '旧影像地址应跳转到首页');
 let references = 0;
 const indexablePaths = [];
@@ -77,6 +78,7 @@ function contrast(a, b) {
   const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (values[0] + .05) / (values[1] + .05);
 }
+assert.ok(tokenBlocks.length >= 1, '样式表缺少根色彩变量');
 tokenBlocks.forEach(([, block], index) => {
   const tokens = Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[a-f0-9]{6})/gi)].map(([, name, value]) => [name, value]));
   for (const [foreground, background] of [['text', 'bg'], ['muted', 'bg'], ['muted', 'surface'], ['accent', 'bg'], ['on-accent', 'accent']]) {
@@ -84,4 +86,4 @@ tokenBlocks.forEach(([, block], index) => {
     assert.ok(ratio >= 4.5, `${index === 0 ? '浅色' : '深色'} ${foreground}/${background} 对比度不足：${ratio.toFixed(2)}`);
   }
 });
-console.log('浅色与深色的正文、辅助文字和主按钮颜色对比度均达到 4.5:1。');
+console.log('全站正文、辅助文字和主按钮颜色对比度均达到 4.5:1。');

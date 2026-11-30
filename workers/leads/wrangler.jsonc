@@ -1,0 +1,20 @@
+{
+  "name": "yunmeng-space-leads",
+  "main": "index.mjs",
+  "compatibility_date": "2026-10-16",
+  "workers_dev": false,
+  "routes": [{ "pattern": "leads.yunmengspace.com", "custom_domain": true }],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://yunmengspace.com,https://www.yunmengspace.com"
+  },
+  "secrets": {
+    "required": ["FEISHU_APP_ID", "FEISHU_APP_SECRET", "FEISHU_BASE_TOKEN", "FEISHU_TABLE_ID"]
+  },
+  "ratelimits": [
+    {
+      "name": "LEADS_LIMITER",
+      "namespace_id": "29481631",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
+}
