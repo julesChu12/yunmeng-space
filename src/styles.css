@@ -51,7 +51,9 @@ button:disabled { cursor: default; }
 
 /* 顶栏：固定、实色、仅一条发丝线 */
 .site-header { position: sticky; top: 0; z-index: 20; height: 60px; display: flex; align-items: center; gap: 32px; width: 100%; padding-inline: max(40px, calc((100% - 1200px) / 2)); background: var(--bg); border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; margin-right: auto; }
+.brand, .footer-brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand { margin-right: auto; }
+.brand-mark { flex: none; width: 26px; height: auto; background: transparent; }
 .wordmark { letter-spacing: .12em; font-size: 18px; font-weight: 600; white-space: nowrap; }
 .brand-description { display: none; }
 .desktop-nav { display: flex; align-items: center; gap: 28px; font-size: 13px; color: var(--muted); }

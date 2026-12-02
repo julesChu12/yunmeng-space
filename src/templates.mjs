@@ -5,6 +5,7 @@ import { canonicalUrl, isIndexablePage, jsonForScript, pageStructuredData } from
 
 export const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const e = escapeHtml;
+const brandMark = '<img class="brand-mark" src="/ym-mark.svg" width="26" height="23" alt="">';
 const arrow = '<span aria-hidden="true">›</span>';
 
 export const imageDimensions = {
@@ -29,7 +30,7 @@ function navigation(site, active) {
   ];
   const items = links.map(([key, href, label]) => `<a href="${e(href)}" ${active === key ? 'aria-current="page"' : ''}>${e(label)}</a>`).join('');
   return `<header class="site-header">
-    <a class="brand" href="/" aria-label="${e(site.brand)}首页"><span class="wordmark">${e(site.brand)}</span><span class="brand-description">${e(site.tagline)}</span></a>
+    <a class="brand" href="/" aria-label="${e(site.brand)}首页">${brandMark}<span class="wordmark">${e(site.brand)}</span><span class="brand-description">${e(site.tagline)}</span></a>
     <nav class="desktop-nav" aria-label="主导航">
       ${items}
     </nav>
@@ -116,7 +117,7 @@ function socialChannels(site) {
 
 function footer(site) {
   return `<section class="contact-section shell" id="contact"><div><p class="section-label">一起想想家的安排</p><h2>你家的想法，<br>可以慢慢聊。</h2><p>先了解空间、生活习惯和预算，<br>再一起确定设计范围。</p></div><div class="contact-action"><button class="button primary" type="button" data-contact-open>整理我的需求</button><p>${e(site.serviceArea)}</p></div></section>
-    ${socialChannels(site)}<footer class="site-footer shell"><a href="/" class="footer-brand">${e(site.brand)}</a><span>室内软装 / 柜体与木作设计</span><div class="footer-links">${site.companyRegistered ? `<span>${e(site.proposedCompanyName)}</span>` : '<span>和Gina一起，想想家的安排。</span>'}</div></footer>${contactDialog(site)}`;
+    ${socialChannels(site)}<footer class="site-footer shell"><a href="/" class="footer-brand">${brandMark}${e(site.brand)}</a><span>室内软装 / 柜体与木作设计</span><div class="footer-links">${site.companyRegistered ? `<span>${e(site.proposedCompanyName)}</span>` : '<span>和Gina一起，想想家的安排。</span>'}</div></footer>${contactDialog(site)}`;
 }
 
 export function documentPage(site, { title, description, path = '/', active = '', main, image, bodyClass = '', styles = [], scripts = [], faq = null, article = null }) {
@@ -127,7 +128,7 @@ export function documentPage(site, { title, description, path = '/', active = ''
   const structuredData = pageStructuredData(site, { path, title, description: summary, image: shareImage, faq, article });
   const verification = [['google-site-verification', site.verification?.google], ['baidu-site-verification', site.verification?.baidu]].filter(([, value]) => value).map(([name, value]) => `<meta name="${name}" content="${e(value)}">`).join('');
   const robots = indexable ? 'index,follow,max-image-preview:large' : site.indexable ? 'noindex,follow' : 'noindex,nofollow';
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f6f3"><title>${e(title)}</title><meta name="description" content="${e(summary)}"><meta name="robots" content="${robots}">${canonical ? `<link rel="canonical" href="${e(canonical)}">` : ''}<meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:site_name" content="${e(site.brand)}"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(summary)}">${canonical ? `<meta property="og:url" content="${e(canonical)}">` : ''}${shareImage && site.siteUrl ? `<meta property="og:image" content="${e(new URL(shareImage, site.siteUrl).href)}"><meta name="twitter:card" content="summary_large_image">` : ''}${path === '/' ? verification : ''}${structuredData ? `<script type="application/ld+json">${jsonForScript(structuredData)}</script>` : ''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">${styles.map((href) => `<link rel="stylesheet" href="${e(href)}">`).join('')}<script src="/app.js" type="module"></script>${scripts.map((src) => `<script src="${e(src)}" type="module"></script>`).join('')}</head><body class="${e(bodyClass)}"><a href="#main" class="skip-link">跳到主要内容</a>${navigation(site, active)}<main id="main">${main}</main>${footer(site)}</body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f6f3"><title>${e(title)}</title><meta name="description" content="${e(summary)}"><meta name="robots" content="${robots}">${canonical ? `<link rel="canonical" href="${e(canonical)}">` : ''}<meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:site_name" content="${e(site.brand)}"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(summary)}">${canonical ? `<meta property="og:url" content="${e(canonical)}">` : ''}${shareImage && site.siteUrl ? `<meta property="og:image" content="${e(new URL(shareImage, site.siteUrl).href)}"><meta name="twitter:card" content="summary_large_image">` : ''}${path === '/' ? verification : ''}${structuredData ? `<script type="application/ld+json">${jsonForScript(structuredData)}</script>` : ''}<link rel="icon" href="/favicon.svg?v=ym" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=ym">${styles.map((href) => `<link rel="stylesheet" href="${e(href)}">`).join('')}<script src="/app.js" type="module"></script>${scripts.map((src) => `<script src="${e(src)}" type="module"></script>`).join('')}</head><body class="${e(bodyClass)}"><a href="#main" class="skip-link">跳到主要内容</a>${navigation(site, active)}<main id="main">${main}</main>${footer(site)}</body></html>`;
 }
 
 // 有 WebP 档位的图片（由 scripts/optimize-images.mjs 生成）输出 <picture>，其余保持普通 <img>。

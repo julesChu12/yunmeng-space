@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#3c6554"/><text x="32" y="45" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="42" fill="#fafcf9">云</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="title">
+  <title id="title">云梦空间</title>
+  <rect width="32" height="32" rx="4" fill="#F8F3EB"/>
+  <path fill="#482C1A" d="M2 5H11.5L16.25 10.1 30 4V28H19V19.5L27.4 10.4H22L16.25 16.8 10.9 10.4H5.2L13.5 19.5V28H2Z"/>
+</svg>
