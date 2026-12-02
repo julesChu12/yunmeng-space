@@ -66,6 +66,12 @@ export async function validateContent({ site, projects, notes }) {
   }
 }
 
+// 浏览器入口是独立的延迟脚本，隔离顶层变量并保留严格模式。
+async function writeBrowserScript(source, filename) {
+  const code = await readFile(path.join(root, 'src', source), 'utf8');
+  await writeFile(path.join(dist, filename), "(() => {\n'use strict';\n" + code + "\n})();\n");
+}
+
 export async function build({ basePath = process.env.DEPLOY_BASE_PATH || '' } = {}) {
   basePath = normalizeBasePath(basePath);
   const content = await loadContent();
@@ -100,9 +106,9 @@ export async function build({ basePath = process.env.DEPLOY_BASE_PATH || '' } = 
   });
   await Promise.all([
     cp(path.join(root, 'src/styles.css'), path.join(dist, 'styles.css')),
-    cp(path.join(root, 'src/client.js'), path.join(dist, 'app.js')),
+    writeBrowserScript('client.js', 'app.js'),
     cp(path.join(root, 'src/modern.css'), path.join(dist, 'modern.css')),
-    cp(path.join(root, 'src/modern.js'), path.join(dist, 'modern.js')),
+    writeBrowserScript('modern.js', 'modern.js'),
     writeFile(path.join(dist, 'robots.txt'), site.indexable && site.siteUrl ? `User-agent: *\nAllow: /\nSitemap: ${new URL('/sitemap.xml', site.siteUrl).href}\n` : 'User-agent: *\nDisallow: /\n')
   ]);
   const urls = [...pages.keys()].map((name) => `/${name.replace(/index\.html$/, '')}`).filter((url) => isIndexablePage(site, url));

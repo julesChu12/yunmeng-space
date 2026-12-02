@@ -1,4 +1,4 @@
-name: Publish preview to GitHub Pages
+name: Publish site to R2 and GitHub Pages
 
 on:
   push:
@@ -32,14 +32,26 @@ jobs:
         run: npm run test:seo
       - name: Check lead form contract
         run: npm run test:leads
-      - name: Build and check preview
+      - name: Build and check site
         run: npm run check
+      - name: Package pages and versioned assets
+        run: node scripts/package-site.mjs "$RUNNER_TEMP/site-release"
         env:
           DEPLOY_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-      - name: Upload static site
+      - name: Sync assets when R2 credentials are configured
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          if [[ -n "$AWS_ACCESS_KEY_ID" || -n "$AWS_SECRET_ACCESS_KEY" ]]; then
+            bash scripts/upload-r2.sh "$RUNNER_TEMP/site-release"
+          fi
+      - name: Verify assets on the public CDN
+        run: node scripts/verify-cdn.mjs "$RUNNER_TEMP/site-release"
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: ${{ runner.temp }}/site-release/pages
   deploy:
     needs: build
     runs-on: ubuntu-latest

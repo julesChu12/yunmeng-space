@@ -51,3 +51,16 @@ test('旧影像地址跳转首页，保留查询参数、锚点与项目站前�
     assert.equal(destination, expected);
   }
 });
+
+test('生产资源同一版本覆盖分享图、首屏视频、图集与响应式图片，页面和图标保留 Pages 路径', () => {
+  const origin = 'https://yunmengspace.com';
+  const cdn = 'https://assets.yunmengspace.com/site/release';
+  const assets = ['/images/cover.jpg', '/video.mp4', '/app.js', '/styles.css'];
+  const assetUrls = new Map(assets.map(p => [p, cdn + p]));
+  const fixture = `<a href="/projects/"><img src="/ym-mark.svg"></a><link href="/favicon.svg?v=ym"><link href="/styles.css?v=ym"><script src="/app.js"></script><button data-lightbox="/images/cover.jpg"></button><source srcset="/images/cover.jpg 640w"><meta content="${origin}/images/cover.jpg"><script type="application/ld+json">{"url":"${origin}/","image":"${origin}/images/cover.jpg"}</script><script type="application/json">{"desktop":"/video.mp4"}</script>`;
+  const html = deploymentHtml(fixture, '/preview', { assetUrls, siteOrigin: origin });
+  for (const p of ['/projects/', '/ym-mark.svg', '/favicon.svg?v=ym']) assert.ok(html.includes('"/preview' + p + '"'));
+  for (const p of assets) assert.ok(html.includes(cdn + p));
+  assert.equal(html.split(cdn + '/images/cover.jpg').length - 1, 4);
+  assert.ok(html.includes('"url":"' + origin + '/"'));
+});

@@ -105,7 +105,9 @@ npm run check:loops
 
 ## 发布
 
-- 仓库的 `.github/workflows/pages.yml` 在推送到 `main` 后检查并发布 `dist/` 到 GitHub Pages，正式域名为 `https://yunmengspace.com`。
+- 推送到 `main` 后，GitHub Pages 发布 HTML、`robots.txt`、`sitemap.xml`、`ym-mark.svg` 和 `favicon.svg`。其他静态资源由 `https://assets.yunmengspace.com` 从 R2 桶 `yunmengspace-forweb` 提供。
+- 发布使用按资源内容生成的版本目录。Actions 校验所有 CDN 文件的 SHA-256、响应类型及独立脚本语法后，再切换页面。旧资源版本保留，便于回滚。本地 `npm run dev` 和 `npm run check` 继续使用本地文件。
+- 如仓库配置了 Actions Secrets `R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`，工作流会自动同步资源。用本机上传时，先运行 `npm run check` 和 `node scripts/package-site.mjs <新目录>`，加载本项目的 R2 凭据后运行 `bash scripts/upload-r2.sh <同一目录>`（需要 AWS CLI），再推送更新。
 - 页面默认允许搜索引擎收录，`robots.txt` 与 `sitemap.xml` 随构建生成。辅助页（404、来源页、旧地址）保持不收录。
 - 咨询收单是独立的 Cloudflare Worker（`workers/leads/`），部署方式见 [飞书收单](docs/feishu-leads.md)。
 - 公司登记后，把 `companyRegistered` 设为 `true` 并填写实际全称。
