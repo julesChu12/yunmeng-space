@@ -38,6 +38,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 ::selection { background: var(--accent); color: var(--on-accent); }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
+picture:not(.film-poster) { display: block; }
 img { display: block; width: 100%; height: auto; object-fit: cover; background: var(--surface); }
 button:disabled { cursor: default; }
 [hidden] { display: none !important; }

@@ -8,7 +8,7 @@ import { canonicalUrl, isIndexablePage } from '../src/seo.mjs';
 const { pages, content, basePath } = await build();
 const htmlByPath = new Map(await Promise.all(pages.map(async (name) => [name, await readFile(path.join(dist, name), 'utf8')])));
 assert.match(htmlByPath.get('index.html'), /id="hero-film"/, '首页应使用影像版');
-assert.match(htmlByPath.get('index.html'), /id="modern-data"/, '首页应包含 R2 视频配置');
+assert.match(htmlByPath.get('index.html'), /id="modern-data"/, '首页应包含首屏影像配置');
 assert.match(htmlByPath.get('index.html'), /id="faq"/, '首页应包含常见问题模块');
 assert.match(htmlByPath.get('modern/index.html'), /http-equiv="refresh"/, '旧影像地址应跳转到首页');
 let references = 0;
@@ -40,6 +40,15 @@ for (const [name, html] of htmlByPath) {
   }
   if (!content.site.companyRegistered) assert.ok(!html.includes(content.site.proposedCompanyName), `${name} 不应把拟用公司名展示为已登记主体`);
   for (const match of html.matchAll(/<img\b[^>]*>/g)) assert.match(match[0], /\balt="[^"]*"/, `${name} 图片缺少说明`);
+  for (const [, set] of html.matchAll(/\bsrcset="([^"]+)"/g)) {
+    for (const entry of set.split(',')) {
+      const raw = entry.trim().split(/\s+/)[0];
+      if (!raw.startsWith('/')) continue;
+      references++;
+      const file = new URL(raw, `https://test.invalid${basePath}/${name}`).pathname.slice(basePath.length).replace(/^\//, '');
+      await stat(path.join(dist, file)).catch(() => { throw new Error(`${name} 响应式图片缺失：srcset=${raw}`); });
+    }
+  }
   for (const [, attribute, raw] of html.matchAll(/\b(href|src)="([^"]+)"/g)) {
     if (!raw.startsWith('/') && !raw.startsWith('#')) continue;
     references++;

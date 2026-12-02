@@ -1,4 +1,5 @@
 // 页面只负责展示；案例、手记与联系方式来自 content 中的数据文件。
+import { readdirSync } from 'node:fs';
 import { socialPlatforms, socialIcon } from './socials.mjs';
 import { canonicalUrl, isIndexablePage, jsonForScript, pageStructuredData } from './seo.mjs';
 
@@ -84,7 +85,7 @@ function contactDialog(site) {
           <input id="input-budget" name="budget" maxlength="160" placeholder="例如：怎么称呼你、大致预算范围" autocomplete="off">
         </div>
         <p class="form-error-banner" id="form-error-banner" role="alert" hidden></p>
-        <p class="muted">你填写的信息将存入飞书，用于本次设计需求的沟通。</p>
+        <p class="muted">你填写的信息仅用于本次设计沟通，不会另作他用。</p>
         <button class="button primary submit-button" type="submit" id="brief-submit">提交需求</button>
       </form>
       <noscript><p class="muted">请启用 JavaScript 后提交需求。</p></noscript>
@@ -115,7 +116,7 @@ function socialChannels(site) {
 
 function footer(site) {
   return `<section class="contact-section shell" id="contact"><div><p class="section-label">一起想想家的安排</p><h2>你家的想法，<br>可以慢慢聊。</h2><p>先了解空间、生活习惯和预算，<br>再一起确定设计范围。</p></div><div class="contact-action"><button class="button primary" type="button" data-contact-open>整理我的需求</button><p>${e(site.serviceArea)}</p></div></section>
-    ${socialChannels(site)}<footer class="site-footer shell"><a href="/" class="footer-brand">${e(site.brand)}</a><span>室内软装 / 柜体与木作设计</span><div class="footer-links">${site.companyRegistered ? `<span>${e(site.proposedCompanyName)}</span>` : '<span>和Gina一起，想想家的安排。</span>'}<a href="/modern/sources/">素材说明</a></div></footer>${contactDialog(site)}`;
+    ${socialChannels(site)}<footer class="site-footer shell"><a href="/" class="footer-brand">${e(site.brand)}</a><span>室内软装 / 柜体与木作设计</span><div class="footer-links">${site.companyRegistered ? `<span>${e(site.proposedCompanyName)}</span>` : '<span>和Gina一起，想想家的安排。</span>'}</div></footer>${contactDialog(site)}`;
 }
 
 export function documentPage(site, { title, description, path = '/', active = '', main, image, bodyClass = '', styles = [], scripts = [], faq = null, article = null }) {
@@ -129,8 +130,20 @@ export function documentPage(site, { title, description, path = '/', active = ''
   return `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><meta name="theme-color" content="#f5f6f3"><title>${e(title)}</title><meta name="description" content="${e(summary)}"><meta name="robots" content="${robots}">${canonical ? `<link rel="canonical" href="${e(canonical)}">` : ''}<meta property="og:type" content="${article ? 'article' : 'website'}"><meta property="og:site_name" content="${e(site.brand)}"><meta property="og:locale" content="zh_CN"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(summary)}">${canonical ? `<meta property="og:url" content="${e(canonical)}">` : ''}${shareImage && site.siteUrl ? `<meta property="og:image" content="${e(new URL(shareImage, site.siteUrl).href)}"><meta name="twitter:card" content="summary_large_image">` : ''}${path === '/' ? verification : ''}${structuredData ? `<script type="application/ld+json">${jsonForScript(structuredData)}</script>` : ''}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">${styles.map((href) => `<link rel="stylesheet" href="${e(href)}">`).join('')}<script src="/app.js" type="module"></script>${scripts.map((src) => `<script src="${e(src)}" type="module"></script>`).join('')}</head><body class="${e(bodyClass)}"><a href="#main" class="skip-link">跳到主要内容</a>${navigation(site, active)}<main id="main">${main}</main>${footer(site)}</body></html>`;
 }
 
-function picture(src, alt, { className = '', eager = false, position = 'center', width, height } = {}) {
+// 有 WebP 档位的图片（由 scripts/optimize-images.mjs 生成）输出 <picture>，其余保持普通 <img>。
+const imageWidths = [720, 1280, 1800];
+const webpFiles = new Set(readdirSync(new URL('../public/images/', import.meta.url)).filter((file) => file.endsWith('.webp')));
+const hasWebp = (src) => /^\/images\/[a-z0-9-]+\.jpg$/.test(src) && imageWidths.every((width) => webpFiles.has(`${src.slice(8, -4)}-${width}.webp`));
+
+export function picture(src, alt, { className = '', eager = false, position = 'center', width, height, sizes = '(max-width: 767px) 100vw, 600px' } = {}) {
   const [intrinsicWidth, intrinsicHeight] = imageDimensions[src] || [width || 1100, height || 825];
+  const image = pictureImage(src, alt, { className, eager, position, intrinsicWidth, intrinsicHeight });
+  if (!hasWebp(src)) return image;
+  const base = src.slice(0, -4);
+  return `<picture><source type="image/webp" srcset="${imageWidths.map((size) => `${base}-${size}.webp ${size}w`).join(', ')}" sizes="${e(sizes)}">${image}</picture>`;
+}
+
+function pictureImage(src, alt, { className, eager, position, intrinsicWidth, intrinsicHeight }) {
   return `<img class="${e(className)}" src="${e(src)}" alt="${e(alt)}" width="${intrinsicWidth}" height="${intrinsicHeight}" loading="${eager ? 'eager' : 'lazy'}" ${eager ? 'fetchpriority="high"' : ''} decoding="async" style="object-position:${e(position)}">`;
 }
 
@@ -148,7 +161,7 @@ function projectCollection(projects, home = false) {
 }
 
 function noteCard(note) {
-  return `<article class="note-card"><a class="note-image" href="/journal/${e(note.slug)}/">${picture(note.image, `${note.category}文章配图。`, { position: note.imagePosition })}</a><div class="note-text"><p class="section-label">${e(note.category)}</p><h3><a href="/journal/${e(note.slug)}/"><span class="note-title-copy">${e(note.title).replace('，', '，<br class="mobile-break">')}</span>${arrow}</a></h3><p>${e(note.summary)}</p></div></article>`;
+  return `<article class="note-card"><a class="note-image" href="/journal/${e(note.slug)}/">${picture(note.image, `${note.category}文章配图。`, { position: note.imagePosition, sizes: '(max-width: 767px) 104px, 160px' })}</a><div class="note-text"><p class="section-label">${e(note.category)}</p><h3><a href="/journal/${e(note.slug)}/"><span class="note-title-copy">${e(note.title).replace('，', '，<br class="mobile-break">')}</span>${arrow}</a></h3><p>${e(note.summary)}</p></div></article>`;
 }
 
 export function projectsPage(site, projects) {
@@ -160,7 +173,7 @@ export function projectPage(site, project, next) {
   const coverCaption = matchingCoverPhoto?.caption || '';
   const coverNote = project.kind === 'concept' ? `${coverCaption ? `${coverCaption} ` : ''}（概念提案示意，非真实完工实拍）` : coverCaption;
   const extraGallery = project.gallery.filter((photo) => photo.src !== project.cover);
-  return documentPage(site, { title: `${project.title}｜${project.space}设计｜${site.brand}`, description: `${site.brand}的${project.space}设计提案。${project.summary}围绕${project.categories.join('与')}讨论空间安排。`, path: `/projects/${project.slug}/`, active: 'projects', image: project.cover, main: `<article><div class="shell project-intro"><a class="back-link" href="/projects/">← 全部设计</a><p class="section-label">${e(project.space)} / ${project.kind === 'concept' ? '概念提案' : '项目案例'}</p><h1>${e(project.title)}</h1><p class="intro-subtitle">${e(project.subtitle)}</p></div><figure class="shell case-cover"><button type="button" class="lightbox-trigger" data-lightbox="${e(project.cover)}" data-lightbox-alt="${e(project.coverAlt)}" aria-label="放大图片：${e(project.title)}">${picture(project.cover, project.coverAlt, { eager: true, position: project.coverPosition })}<span>放大查看</span></button>${coverNote ? `<figcaption>${e(coverNote)}</figcaption>` : ''}</figure><div class="shell case-body"><aside class="case-facts"><h2>关于这个${project.kind === 'concept' ? '提案' : '项目'}</h2><dl>${project.facts.map((fact) => `<div><dt>${e(fact.label)}</dt><dd>${e(fact.value)}</dd></div>`).join('')}${project.kind === 'concept' ? '<div><dt>内容说明</dt><dd>设计思路示意，非完工实拍</dd></div>' : ''}</dl></aside><div class="case-story"><p class="story-lead">${e(project.summary)}</p>${project.sections.map((section) => `<section><h2>${e(section.title)}</h2><p>${e(section.text)}</p></section>`).join('')}</div></div>${extraGallery.length ? `<div class="shell case-gallery">${extraGallery.map((photo) => `<figure><button type="button" class="lightbox-trigger" data-lightbox="${e(photo.src)}" data-lightbox-alt="${e(photo.alt)}" aria-label="放大图片：${e(photo.caption)}">${picture(photo.src, photo.alt)}<span>放大查看</span></button><figcaption>${e(photo.caption)}</figcaption></figure>`).join('')}</div>` : ''}${next ? `<a href="/projects/${e(next.slug)}/" class="next-project shell"><span>再看看另一个安排</span><strong>${e(next.title)}</strong>${arrow}</a>` : ''}</article><dialog class="lightbox" aria-label="图片大图"><button class="icon-button" data-lightbox-close type="button" aria-label="关闭大图">×</button><img alt=""><p></p></dialog>` });
+  return documentPage(site, { title: `${project.title}｜${project.space}设计｜${site.brand}`, description: `${site.brand}的${project.space}设计提案。${project.summary}围绕${project.categories.join('与')}讨论空间安排。`, path: `/projects/${project.slug}/`, active: 'projects', image: project.cover, main: `<article><div class="shell project-intro"><a class="back-link" href="/projects/">← 全部设计</a><p class="section-label">${e(project.space)} / ${project.kind === 'concept' ? '概念提案' : '项目案例'}</p><h1>${e(project.title)}</h1><p class="intro-subtitle">${e(project.subtitle)}</p></div><figure class="shell case-cover"><button type="button" class="lightbox-trigger" data-lightbox="${e(project.cover)}" data-lightbox-alt="${e(project.coverAlt)}" aria-label="放大图片：${e(project.title)}">${picture(project.cover, project.coverAlt, { eager: true, position: project.coverPosition, sizes: '(max-width: 1240px) 100vw, 1200px' })}<span>放大查看</span></button>${coverNote ? `<figcaption>${e(coverNote)}</figcaption>` : ''}</figure><div class="shell case-body"><aside class="case-facts"><h2>关于这个${project.kind === 'concept' ? '提案' : '项目'}</h2><dl>${project.facts.map((fact) => `<div><dt>${e(fact.label)}</dt><dd>${e(fact.value)}</dd></div>`).join('')}${project.kind === 'concept' ? '<div><dt>内容说明</dt><dd>设计思路示意，非完工实拍</dd></div>' : ''}</dl></aside><div class="case-story"><p class="story-lead">${e(project.summary)}</p>${project.sections.map((section) => `<section><h2>${e(section.title)}</h2><p>${e(section.text)}</p></section>`).join('')}</div></div>${extraGallery.length ? `<div class="shell case-gallery">${extraGallery.map((photo) => `<figure><button type="button" class="lightbox-trigger" data-lightbox="${e(photo.src)}" data-lightbox-alt="${e(photo.alt)}" aria-label="放大图片：${e(photo.caption)}">${picture(photo.src, photo.alt, { sizes: '(max-width: 1240px) 100vw, 1200px' })}<span>放大查看</span></button><figcaption>${e(photo.caption)}</figcaption></figure>`).join('')}</div>` : ''}${next ? `<a href="/projects/${e(next.slug)}/" class="next-project shell"><span>再看看另一个安排</span><strong>${e(next.title)}</strong>${arrow}</a>` : ''}</article><dialog class="lightbox" aria-label="图片大图"><button class="icon-button" data-lightbox-close type="button" aria-label="关闭大图">×</button><img alt=""><p></p></dialog>` });
 }
 
 export function journalPage(site, notes) {
@@ -168,7 +181,7 @@ export function journalPage(site, notes) {
 }
 
 export function notePage(site, note, next) {
-  return documentPage(site, { title: `${note.title}｜${note.category}｜${site.brand}`, description: `云梦空间设计手记：${note.summary}围绕${note.category}，从现有物品、使用习惯和空间条件出发，梳理居家设计的具体考虑。`, path: `/journal/${note.slug}/`, active: 'journal', image: note.image, article: note, main: `<article class="reading-page"><header class="shell article-intro"><a class="back-link" href="/journal/">← 全部手记</a><p class="section-label">${e(note.category)}</p><h1>${e(note.title).replace('，', '，<br class="mobile-break">')}</h1><p>${e(note.summary)}</p><p class="article-byline">Gina / 云梦空间</p></header><figure class="shell article-cover">${picture(note.image, '居家空间中的家具、木色与自然光。', { eager: true, position: note.imagePosition })}<figcaption>空间搭配示意配图。</figcaption></figure><div class="article-body">${note.sections.map((section) => `<section><h2>${e(section.title)}</h2><p>${e(section.text)}</p></section>`).join('')}</div>${next ? `<a class="next-article" href="/journal/${e(next.slug)}/"><span>接着读</span><strong>${e(next.title)}</strong>${arrow}</a>` : ''}</article>` });
+  return documentPage(site, { title: `${note.title}｜${note.category}｜${site.brand}`, description: `云梦空间设计手记：${note.summary}围绕${note.category}，从现有物品、使用习惯和空间条件出发，梳理居家设计的具体考虑。`, path: `/journal/${note.slug}/`, active: 'journal', image: note.image, article: note, main: `<article class="reading-page"><header class="shell article-intro"><a class="back-link" href="/journal/">← 全部手记</a><p class="section-label">${e(note.category)}</p><h1>${e(note.title).replace('，', '，<br class="mobile-break">')}</h1><p>${e(note.summary)}</p><p class="article-byline">Gina / 云梦空间</p></header><figure class="shell article-cover">${picture(note.image, '居家空间中的家具、木色与自然光。', { eager: true, position: note.imagePosition, sizes: '(max-width: 900px) 100vw, 860px' })}<figcaption>空间搭配示意配图。</figcaption></figure><div class="article-body">${note.sections.map((section) => `<section><h2>${e(section.title)}</h2><p>${e(section.text)}</p></section>`).join('')}</div>${next ? `<a class="next-article" href="/journal/${e(next.slug)}/"><span>接着读</span><strong>${e(next.title)}</strong>${arrow}</a>` : ''}</article>` });
 }
 
 export function notFoundPage(site) {

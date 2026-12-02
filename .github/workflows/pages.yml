@@ -29,7 +29,9 @@ jobs:
       - name: Check deployment paths
         run: npm run test:deploy
       - name: Check search metadata
-        run: node --test scripts/seo.test.mjs
+        run: npm run test:seo
+      - name: Check lead form contract
+        run: npm run test:leads
       - name: Build and check preview
         run: npm run check
         env:

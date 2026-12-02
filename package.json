@@ -13,6 +13,8 @@
     "test:media": "node --test scripts/static-response.test.mjs",
     "test:deploy": "node --test scripts/deployment-paths.test.mjs",
     "test:seo": "node --test scripts/seo.test.mjs",
+    "test:leads": "node --test scripts/feishu-leads.test.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs",
     "check:loops": "node scripts/check-loops.mjs"
   }
 }

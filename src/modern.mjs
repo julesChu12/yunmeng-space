@@ -1,15 +1,12 @@
-import { documentPage, escapeHtml as e, imageDimensions } from './templates.mjs';
+import { documentPage, escapeHtml as e, imageDimensions, picture } from './templates.mjs';
 import { canonicalUrl } from './seo.mjs';
 
 const more = (label) => `${label} <span aria-hidden="true">›</span>`;
-const photo = (src, alt, { position = 'center', eager = false } = {}) => {
-  const [width, height] = imageDimensions[src] || [1800, 1200];
-  return `<img src="${e(src)}" alt="${e(alt)}" width="${width}" height="${height}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" style="object-position:${e(position)}">`;
-};
+const photo = (src, alt, { position = 'center', eager = false, sizes } = {}) => picture(src, alt, { position, eager, sizes });
 const options = { active: 'modern', bodyClass: 'modern-page', styles: ['/modern.css'], scripts: ['/modern.js'] };
 
-function workCard(project) {
-  return `<article class="work"><a href="/projects/${e(project.slug)}/" class="work-link">${photo(project.cover, project.coverAlt, { position: project.coverPosition })}<span class="work-meta">${e(project.space)}</span><h3>${e(project.title)}</h3><p>${e(project.summary)}</p><span class="work-more">${more('查看提案')}</span></a></article>`;
+function workCard(project, index) {
+  return `<article class="work"><a href="/projects/${e(project.slug)}/" class="work-link">${photo(project.cover, project.coverAlt, { position: project.coverPosition, sizes: index === 0 ? '(max-width: 767px) 100vw, 1200px' : '(max-width: 767px) 100vw, 400px' })}<span class="work-meta">${e(project.space)}</span><h3>${e(project.title)}</h3><p>${e(project.summary)}</p><span class="work-more">${more('查看提案')}</span></a></article>`;
 }
 
 export function modernPage(site, content, projects = []) {
@@ -35,8 +32,8 @@ export function modernPage(site, content, projects = []) {
     <p class="sr-only" id="film-status" role="status" aria-live="polite"></p>
   </section>
   <section class="home-statement modern-shell"><h2>一个家，<br>先从好用开始。</h2><div><p>${e(content.intro)}</p><p>先说说你想留下什么、想改变什么，再一起考虑收纳、材料和搭配。</p><button type="button" class="text-action" data-contact-open>${more('聊聊你家的想法')}</button></div></section>
-  <section class="home-works modern-shell" id="spaces"><div class="home-heading"><h2>空间里的不同安排。</h2><a class="text-action" href="/projects/">${more('全部设计提案')}</a></div><div class="work-grid">${featured.map(workCard).join('')}</div></section>
-  <section class="home-approach" id="approach"><div class="modern-shell"><div class="home-heading"><h2>好看的背后，<br>也有好用的考虑。</h2></div><div class="approach-grid">${content.approach.map((item) => `<article><div class="approach-photo">${photo(item.image, item.alt, { position: item.position })}</div><p class="home-kicker">${e(item.label)}</p><h3>${e(item.title)}</h3><p>${e(item.text)}</p></article>`).join('')}</div></div></section>
+  <section class="home-works modern-shell" id="spaces"><div class="home-heading"><h2>空间里的不同安排。</h2><a class="text-action" href="/projects/">${more('全部设计提案')}</a></div><div class="work-grid">${featured.map((project, index) => workCard(project, index)).join('')}</div></section>
+  <section class="home-approach" id="approach"><div class="modern-shell"><div class="home-heading"><h2>好看的背后，<br>也有好用的考虑。</h2></div><div class="approach-grid">${content.approach.map((item) => `<article><div class="approach-photo">${photo(item.image, item.alt, { position: item.position, sizes: '(max-width: 767px) 100vw, 400px' })}</div><p class="home-kicker">${e(item.label)}</p><h3>${e(item.title)}</h3><p>${e(item.text)}</p></article>`).join('')}</div></div></section>
   <section class="home-designer modern-shell" id="designer"><div><p class="home-kicker">关于设计师</p><h2>你好，<br>我是${e(site.designer)}。</h2></div><div>${site.about.paragraphs.map((text) => `<p>${e(text)}</p>`).join('')}<a class="text-action" href="/journal/">${more('读读设计手记')}</a></div></section>
   <section class="home-list modern-shell"><div><p class="home-kicker">服务内容</p><h2>从你需要的部分开始。</h2></div><div>${site.services.map((service) => `<details><summary>${e(service.title)}<span class="plus" aria-hidden="true"></span></summary><p>${e(service.description)}</p>${service.deliverables ? `<p class="deliverables">${e(service.deliverables)}</p>` : ''}</details>`).join('')}</div></section>
   ${faq}

@@ -8,7 +8,6 @@ import path from 'node:path';
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const content = JSON.parse(await readFile(path.join(root, 'content/modern.json'), 'utf8'));
-const r2Manifest = JSON.parse(await readFile(path.join(root, 'docs/r2-video-upload.json'), 'utf8').catch(() => '{"assets":[]}'));
 const frameBytes = 160 * 90 * 3;
 const difference = (a, b) => {
   let total = 0;
@@ -17,22 +16,9 @@ const difference = (a, b) => {
 };
 
 async function resolveVideoPath(asset) {
-  let relative = asset;
-  if (/^https?:\/\//.test(asset)) {
-    const objectKey = new URL(asset).pathname.replace(/^\//, '');
-    const record = r2Manifest.assets?.find((item) => item.objectKey === objectKey);
-    if (!record) return null;
-    relative = record.source;
-  }
-  const base = path.basename(relative);
-  for (const candidate of [
-    path.join(root, 'public', relative),
-    path.join(root, 'materials/archive/modern', base)
-  ]) {
-    const exists = await stat(candidate).then(() => true, () => false);
-    if (exists) return candidate;
-  }
-  return null;
+  if (/^https?:\/\//.test(asset)) return null;
+  const filename = path.join(root, 'public', asset);
+  return (await stat(filename).then(() => true, () => false)) ? filename : null;
 }
 
 for (const scene of content.scenes) for (const screen of ['desktop', 'mobile']) {
